@@ -1,0 +1,379 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc} 
+\usepackage{graphicx}
+\usepackage{xcolor}
+
+% Dracula color scheme
+\definecolor{draculabg}{RGB}{40,42,54}
+\definecolor{draculafg}{RGB}{248,248,242}
+\definecolor{draculacomment}{RGB}{98,114,164}
+\definecolor{draculacyan}{RGB}{139,233,253}
+\definecolor{draculagreen}{RGB}{80,250,123}
+\definecolor{draculaorange}{RGB}{255,184,108}
+\definecolor{draculapink}{RGB}{255,121,198}
+\definecolor{draculapurple}{RGB}{189,147,249}
+\definecolor{draculared}{RGB}{255,85,85}
+\definecolor{draculayellow}{RGB}{241,250,140}
+
+\renewcommand\familydefault{\sfdefault}
+\usepackage{tgheros}
+\usepackage[defaultmono]{droidsansmono}
+\usepackage{amsmath,amssymb,amsthm,textcomp}
+\usepackage{enumerate}
+\usepackage{multicol}
+\usepackage{tikz}
+\usepackage{geometry}
+\geometry{left=25mm,right=25mm,%
+	bindingoffset=0mm, top=20mm,bottom=20mm}
+\linespread{1.3}
+
+% Set text color to Dracula foreground
+\color{draculafg}
+
+\newcommand{\rexample}[1]{%
+	\par\vspace{1ex}%
+	\noindent\fcolorbox{draculapurple}{draculabg}{%
+		\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}%
+			\color{draculacyan}%
+			#1%
+		\end{minipage}%
+	}%
+	\par\vspace{1ex}%
+}
+\setlength{\fboxrule}{2pt}
+
+\newcommand{\linia}{\rule{\linewidth}{0.5pt}}
+
+% custom theorems if needed
+\newtheoremstyle{mytheor}
+{1ex}{1ex}{\normalfont}{0pt}{\scshape}{.}{1ex}
+{{\thmname{#1 }}{\thmnumber{#2}}{\thmnote{ (#3)}}}
+\theoremstyle{mytheor}
+\newtheorem{defi}{Definition}
+
+% my own titles
+\makeatletter
+\renewcommand{\maketitle}{
+	\begin{center}
+		\vspace{2ex}
+		{\huge \textsc{\@title}}
+		\vspace{1ex}
+		\\
+		\linia\\
+		\@author \hfill \@date
+		\vspace{4ex}
+	\end{center}
+}
+\makeatother
+%%%
+
+% custom footers and headers with page numbers
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\lhead{}
+\chead{}
+\rhead{}
+\lfoot{}
+\cfoot{\color{draculafg} >\thepage<}
+\rfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+%
+
+% code listing settings
+\usepackage{listings}
+\lstset{
+	language=Python,
+	basicstyle=\ttfamily\small\color{draculafg},
+	backgroundcolor=\color{draculabg},
+	aboveskip={1.0\baselineskip},
+	belowskip={1.0\baselineskip},
+	columns=fixed,
+	extendedchars=true,
+	breaklines=true,
+	tabsize=4,
+	prebreak=\raisebox{0ex}[0ex][0ex]{\ensuremath{\hookleftarrow}},
+	frame=lines,
+	rulecolor=\color{draculacomment},
+	showtabs=false,
+	showspaces=false,
+	showstringspaces=false,
+	keywordstyle=\color{draculapink},
+	commentstyle=\color{draculacomment},
+	stringstyle=\color{draculayellow},
+	numbers=left,
+	numberstyle=\small\color{draculacomment},
+	stepnumber=1,
+	numbersep=10pt,
+	captionpos=t,
+	escapeinside={\%*}{*)}
+}
+
+%%%----------%%%----------%%%----------%%%----------%%%
+
+\begin{document}
+	\pagecolor{draculabg}
+	\title{Docker}
+	\author{Aditya Kumar}
+	\date{01/08/2025}
+	\maketitle
+	
+	
+\section{Monolothic Architecture}
+
+Monolithic architecture refers to a traditional model of software development where an application is built, managed, and deployed as a \textbf{single, unified unit}.
+
+\subsection{Breakdown of Monolithic architecture:}
+
+\subsubsection{Structural Characteristics;}
+\rexample{Think of a monolithic architecture like a traditional department store in one large building}
+\begin{itemize}
+	\item \textbf{Unified Unit:} In a monolith, an Integrated development Environment (IDE) groups all projects and compenents together, which are then \textbf{compiled as one single unit}.
+	
+	\rexample{The entire store is one physical structure. You can't renovate just the shoe department independently—any major change requires working with the whole building at once.}
+	
+	\item \textbf{Tight Coupling:} Even id the system is logically separated into internal layers (like a three-tier applications), these layer are tightly coupled for example, the web projects reference to the business layer.
+	
+	\rexample{All departments share the same electrical system, plumbing, and HVAC. The third floor depends on the same infrastructure as the first floor. Adjust the heating in one area, and it affects others.}
+	
+	\item \textbf{Shared Adress Space:} Because the application is a single executable or process, the entire system runs within the \textbf{same address space} on the host machine.
+	
+	\rexample{Everyone and everything operates in the same physical space. If there's a fire or power outage in one section, the entire building must close. No department can function independently.}
+\end{itemize}
+
+\subsubsection{Depolyment and Scalling;}
+\rexample{Think of deployment and scaling like operating a chain restaurant:}
+\begin{itemize}
+	\item \textbf{Atomic Deployment: Deployment is an "all-or-nothing" process. To put the application into production, every file, library and DLL needed to run the system must be copied onto the server simultaneously.}
+	
+	\rexample{To open a new location, you must build the entire restaurant—kitchen, dining area, bathrooms, storage—all at once. You can't just set up the kitchen and open for business. It's all or nothing.}
+	
+	\item \textbf{Scalling Inefficiency:} Scalling a monolithic system requires replicating the \textbf{entire system} across new servers or Virtual Machines (VMs). You cannot scale a specific, high-demand function (such as an identity service) without also duplicating every other part of the application.
+	
+	\rexample{When demand increases for just your popular burger, you can't simply add more grills. You must replicate the entire restaurant—including the underused salad bar, dessert station, and all staff positions—even though only the burger station needs more capacity.}
+	
+	\item \textbf{Infrastructure Requirements:} Historically, monolithic system often ran as one application per server because older operating system lacked the isolation technologies required to run multiple complex application.
+	
+	\rexample{Older building codes required each restaurant to be a standalone structure with its own utilities and systems. You couldn't efficiently run multiple concepts in one building, so each location needed dedicated real estate.}
+	
+\end{itemize}
+
+
+\subsubsection{Strategic Drawbacks;}
+\rexample{Think of these drawbacks like owning a massive, old cruise ship:}
+\begin{itemize}
+	\item \textbf{Innovation Hurdles:} Monolithic binaries are difficult to innovate on because a change to one small part of the system can require a complete re-compilation and re-depolment of the whole stack.
+	
+	\rexample{Want to upgrade the Wi-Fi in one cabin? You can't just swap that room's router. The ship's integrated systems mean you might need to dock the entire vessel, halt operations, and update everything at once—just to improve one small feature.}
+	
+	\item \textbf{Performance and Speed:} Over time, as a monolithic grows, the development cycle often becomes slower and more cumbersome.
+	
+	\rexample{As the ship ages and grows more complex with additions and modifications, even routine maintenance takes longer. What once took a day now takes a week. The ship becomes slower to repair, update, and launch.}
+	
+	\item \textbf{Inflexibility:} Monolithic platforms are generally viewed as \textbf{less flexiable and adaptable} than modular,"piecemeal" architectures, though they can be more efficient for certain tasks at a massive scale.
+	
+	\rexample{The ship has a fixed layout—you can't easily convert the casino into a water park or rearrange decks based on seasonal demand. You're stuck with the original design, while smaller, modular boats can quickly adapt to different purposes.}
+	
+	\item  \textbf{Resource Wastage:} Before the advent of modern virtualisation and containers, monoliths often resulted in \textbf{over-powered servers} operating at only 5-10\% of their otential capacity, represntinf a waste of capital and environmental resources.
+	
+	\rexample{ The massive cruise ship burns fuel for its enormous engines even when only 10\% of cabins are booked. You're paying to power and maintain 3,000 rooms when you only need 300, wasting fuel, crew resources, and money on unused capacity.}
+\end{itemize}
+
+
+\subsubsection{Case Study: The Monolithic Docker Daemon;}
+
+\rexample{Think of the original Docker daemon like a Swiss Army knife the size of a toolbox}
+
+	The evolution of Docker itself provides a technical example of this architecture. The \textbf{The Orignal Docker Daemon} was a monolithic binary that contained all the code for the ecosystem, leading to a massive effort to break the daemon apart into smaller, specialised tools like containerd and runc.
+	
+	\rexample{Imagine carrying a single, enormous multi-tool that contains a knife, scissors, screwdriver, can opener, flashlight, compass, and 50 other tools—all welded together into one massive unit. You can't use just the screwdriver; you must carry the entire heavy tool everywhere. If the scissors break, you can't replace just that part—the whole tool needs repair.}
+	
+	\rexample{Docker realized this was inefficient and broke the giant multi-tool into a well-organized toolbox with separate, specialized tools (containerd for container management, runc for running containers). Now you can grab just the screwdriver when you need it, replace a broken tool independently, and even let different people work on improving individual tools without affecting the others.}	
+	
+
+\subsubsection{Transfromation: The Strangler Pattern;}
+
+
+	To move away from a Monolithic architecture, the sources suggest the \textbf{Strangler pattern.} This involves:
+
+	\rexample{Think of the Strangler Pattern like renovating an old house while still living in it:}
+	
+	\begin{itemize}
+		\item Identify a specific piece of code (like identity management) within the legace monolith.
+		
+		\rexample{\textbf{Identify:} You decide the outdated kitchen needs replacing first while the rest of the house remains functional.}
+		
+		\item Extracting that code into a new, independent service.
+		
+		\rexample{\textbf{Extract:} You build a brand-new, standalone kitchen in an addition to the house—complete with modern appliances and plumbing, operating independently.}
+		
+		\item Placing a facade to route calls between the old system and the new service.
+		
+		\rexample{\textbf{Facade/Route:} You install a connecting doorway and temporarily route family members to use either the old or new kitchen as needed. Gradually, everyone shifts to the new kitchen for most meals.}
+		
+		\item Gradually migrating code until te legacy system has no remaining functionality and can be retired.
+		
+		\rexample{\textbf{Migrate Gradually:} One by one, you replace other rooms—bathroom, then bedroom, then living room—each becoming a modern, independent space. Eventually, the entire original house is replaced, and you demolish what's left of the old structure.}
+		
+	\end{itemize}
+	
+	
+% Microservices Architecture
+
+\section{Microservices Architecture}
+
+\textbf{Microservices  architecture} is a modern approach to software development that arranges an application as a collection of \textbf{loosely coupled, fine-grained services}.This architecture is a varient of \textbf{service-oriented architecture (SOA)} and is frequently deployed using containerisation to ensure each compenent remains isolated and portable.
+
+\subsection{Breakdown of Microservices Architecture:}
+
+\subsubsection{Core Characteristics;}
+
+\rexample{Think of microservices like a food court with independent vendor stalls:}
+
+\begin{itemize}
+	\item \textbf{Fine-Grained Responsibility:} Each service has its own specific responsibility (e.g.., identity management, ordering, or cataloging).
+	
+	\rexample{Each stall specializes in one thing—the burger joint makes burgers, the sushi bar makes sushi, the juice stand makes smoothies. No stall tries to do everything; each focuses on what it does best.
+	}
+	
+	\item \textbf{Lightweight Protocols:} Services communicate with each other using lightweight protocols, most commonly \textbf{HTTP or gRPC.}
+	
+	\rexample{Stalls don't need complex systems to work together. They communicate simply: a customer orders at one stall (HTTP request), receives food (HTTP response). Maybe they use a shared paging system to notify when orders are ready (gRPC). Simple, standardized communication.}
+	
+	\item \textbf{Polyglot Development:} Because services are independent, they can be writtent by smaller, specialized teams using different programming languages, such as \textbf{Go,PHP, or C\#}, depending on which is the best for the specific task.
+	
+	\rexample{The burger stall is run by Americans using American techniques, the sushi bar by Japanese chefs using traditional methods, and the taco stand by Mexican cooks with their own recipes and equipment. Each team uses whatever approach works best for their specialty—they don't all have to cook the same way.}
+	
+	\item \textbf{Independent Data Stores:} Microservices typically store domain-specific data in \textbf{seperate databases} rather than sharing a single global database.
+	
+	\rexample{Each vendor maintains their own inventory, recipes, and customer preferences in separate systems. The burger joint doesn't access the sushi bar's fish supplier database. If one vendor's cash register breaks, others keep operating normally.}
+\end{itemize}
+
+\subsubsection{Compraison with Monolithic Architecture}
+
+\rexample{Think of the difference between a cruise ship (monolith) vs. a ferry fleet (microservices):}
+
+\begin{itemize}
+	\item \textbf{Deployment Units:} A monolith is compiled and deployed as a \textbf{single unit};a change to one part requires a dedeployment of the whole.Microservices are \textbf{deployed Independently.}
+	
+	\rexample{
+		\begin{itemize}
+			\item Cruise ship: To upgrade the navigation system, you must dock the entire ship, halt all operations, and update everything at once.
+			
+			\item Ferry fleet: Each ferry can be updated independently. Upgrade one ferry's GPS while the others keep running passengers.
+		\end{itemize}
+	}
+
+	
+	\item \textbf{Scalling Efficiency:} Scalling a monolith requires duplicating the entire system on new virtual machines. Microservices allow for \textbf{Independent scalling}; if a specific service is under a high load, you can scale only that piece without affecting others.
+	
+	\rexample{
+	\begin{itemize}
+		\item Cruise ship: Popular route needs more capacity? You must deploy another entire cruise ship—including the underused spa, theater, and restaurants—just to handle more passengers.
+		\item Ferry fleet: Just add more ferries to the busy route. The less-traveled routes keep their current number of boats. Scale only what you need.
+	\end{itemize}
+	}
+	
+	\item \textbf{Failure Isolation:} In a monolith, a memory leak or crash in one component can take down the entire process.In microservices,services run in their own \textbf{adress space}, meaning a failure in one service is less likely to take down the entire system.
+	
+	\rexample{
+	\begin{itemize}
+		\item Cruise ship: Engine fire in one section? The entire ship must be evacuated and operations cease. Everyone's stranded.
+		\item Ferry fleet: One ferry breaks down? It pulls into port for repairs while the other ferries continue transporting passengers. The system keeps running.
+	\end{itemize}
+	}
+\end{itemize}
+
+
+\subsubsection{Benifits and Strategic Advantages;}
+\rexample{Think of microservices benefits like shipping cargo in standardized containers:}
+
+\begin{itemize}
+	\item \textbf{Portability:} by using containers as the "unit of exchange," microservices can move from a developer's laptop to test environments and into production with zero configuration changes.
+	
+	\rexample{ A shipping container moves seamlessly from a factory truck to a train to a cargo ship to a delivery truck—no repacking needed. Similarly, a containerized microservice runs identically on your laptop, testing server, and production cloud without any reconfiguration.}
+	
+	\item \textbf{Standardized Hand-off:} It create a clear boundary between teams.Developers focus on the application logic inside the container, while operations focuses on managing the container platform itself.
+	
+	\rexample{The factory workers pack the container with goods (developers write the code). The shipping company only cares that it's a standard container they can transport (operations manages the infrastructure). Neither needs to know the other's details—clear separation of responsibilities.}
+	
+	\item \textbf{Reduced Vender Lock-in:} Microservices often leverage \textbf{open-source technologies,} which makes an organization less dependent on a specific proprietary stack or cloud provider. 
+	
+	\rexample{Standard shipping containers fit on any truck, train, or ship worldwide—you're not locked into one shipping company's proprietary system. Similarly, microservices using open-source tools (like Kubernetes, Docker) can run on AWS, Google Cloud, Azure, or your own servers. You're not trapped with one vendor's technology.}
+\end{itemize}
+
+\subsubsection{Challanges and Anti-patterns;}
+
+\rexample{Think of microservices challenges like managing a city's public transportation system vs. a single bus route:}
+
+\begin{itemize}
+	\item \textbf{Increased Complexity:}Breaking one system into many adds moving parts.An update in one microservices can cause a \textbf{domino effect} that takes the entire system down.
+	
+	\rexample{A monolith is one bus route—simple and predictable. Microservices are an entire city network with buses, trains, and ferries. If one subway line goes down, it can cause cascading delays across connected routes, stranding commuters everywhere.}
+	
+	\item \textbf{Operational Requirements:}Organizations must adopt new processes like \textbf{DevOps, CI/CD, and robust automated testing} to manage the high volume of deployments.
+	
+	\rexample{Running a complex transit network requires traffic control centers, real-time monitoring systems, automated scheduling, and coordinated maintenance crews (DevOps/CI/CD). You can't manage it with a clipboard like you could with one bus.}
+	
+	\item \textbf{Technical Latency:} Communication over network via APIs introduces latency compared to the shareed memory calls of the monolith.
+	
+	\rexample{In a monolith (single bus), passengers move instantly between seats. In microservices (transit network), passengers must transfer between buses and trains—each transfer adds waiting time. Network communication is slower than in-memory calls.}
+	
+	\item \textbf{Network Reliablity:} Developers must implement \textbf{retry strategies} or utilize a service mesh to handle transient netwrok failures.
+	
+	\rexample{Buses break down, trains get delayed, ferries get cancelled due to weather. You need backup routes, alternative transportation plans, and automatic rerouting (retry strategies/service mesh) to keep passengers moving when connections fail.}
+	
+\end{itemize}
+
+\subsubsection{Transitioning:The Strangler Pattern;}
+\rexample{Think of the Strangler Pattern like replacing an old highway system while traffic keeps flowing:}
+
+
+To transform an existing monolith into microservices, the sources recommend the \textbf{Strangler pattern}:
+
+\begin{itemize}
+	\item Identify a specific piece of code (e.g.., identity) within the legacy system.
+	
+	\rexample{You pinpoint one problematic section—say, the toll booth system—that needs modernizing while the rest of the highway remains operational.}
+	
+	\item Extract it into a new microservice.
+	
+	\rexample{You build a brand-new, standalone automated toll lane alongside the old manual booths, operating independently with its own technology.}
+	
+	\item Place a \textbf{facade} to route calls to the new service while keeping the old code as a backup.
+	
+	\rexample{You install signs that direct some cars to the new automated lane and others to the old booths. Traffic flows through both while you test and refine the new system.}
+	
+	\item Gradually migrate more code until the orignal monoloth is retired.
+	
+	\rexample{Once the automated lane works perfectly, you convert another booth, then another. Eventually, all lanes are automated, and you demolish the old booth infrastructure—all without ever closing the highway.}
+	
+	\rexample{Drivers never experienced downtime. The old system was slowly "strangled" and replaced piece by piece until nothing remained.}
+\end{itemize}
+
+\subsubsection{Architectural Patterns for Microservices;}
+ Several patterns used to manage service complexity:
+ 
+ \rexample{Think of microservices architectural patterns like support roles in a restaurant:}
+
+\begin{itemize}
+	\item \textbf{Sidecar Pattern:}A helper container that provides extra functionality (like logging or storage syncing) to the main application worker without cluttering the application code.
+	
+	\rexample{ Every waiter has a busboy walking alongside them—the busboy handles refilling water, clearing plates, and bringing extra napkins so the waiter can focus purely on taking orders and serving food. The busboy provides support without the waiter doing extra work.}
+	
+	\item \textbf{Adapter Patterns:} A helper that converts or simlifies complex monitoring data into a format that a centrailzed monitoring service can understand.
+	
+	\rexample{The kitchen uses complex chef terminology and measurements, but a translator converts this into simple terms the front-of-house staff can relay to customers ("pan-seared" becomes "cooked in a skillet"). It simplifies communication between different systems.}
+	
+	\item \textbf{Ambassador Pattern:} Acts as a middleman, handling tasks like connecting the application to a specific database so the application code remains "clean"
+	
+	\rexample{A sommelier acts as the wine expert middleman—servers don't need to know the entire wine cellar inventory. They just ask the sommelier, who handles all the complexity of pairing wines with dishes. The server's job stays simple.}
+	
+	\item \textbf{Service discovery:} This serves as the \textbf{"Glue"} between components allowing services to find each other's IP adresses and ports dynamically as they move across a cluster.
+	
+	\rexample{The restaurant host maintains a constantly updated seating chart and walkie-talkie system. When a server needs a manager or the kitchen needs a runner, they radio the host who knows exactly where everyone is at that moment—no hunting around required.}
+	
+\end{itemize}
+
+\end{document}
